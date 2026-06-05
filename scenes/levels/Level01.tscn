@@ -1,0 +1,189 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/level_01.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Enemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/items/HealthPickup.tscn" id="5_health"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1900, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_low"]
+size = Vector2(420, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mid"]
+size = Vector2(380, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_high"]
+size = Vector2(430, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 700)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_goal"]
+size = Vector2(84, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
+size = Vector2(2200, 90)
+
+[node name="Level01" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="Sky" type="Polygon2D" parent="."]
+z_index = -30
+color = Color(0.51, 0.68, 0.78, 1)
+polygon = PackedVector2Array(-240, -220, 2120, -220, 2120, 740, -240, 740)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.28, 0.36, 0.39, 1)
+polygon = PackedVector2Array(-220, 470, 160, 365, 460, 430, 820, 310, 1180, 405, 1530, 300, 2050, 460, 2050, 610, -220, 610)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Platforms"]
+position = Vector2(900, 548)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/Ground"]
+color = Color(0.18, 0.26, 0.24, 1)
+polygon = PackedVector2Array(-950, -28, 950, -28, 950, 28, -950, 28)
+
+[node name="LowPlatform" type="StaticBody2D" parent="Platforms"]
+position = Vector2(520, 444)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LowPlatform"]
+shape = SubResource("RectangleShape2D_low")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/LowPlatform"]
+color = Color(0.25, 0.35, 0.3, 1)
+polygon = PackedVector2Array(-210, -14, 210, -14, 210, 14, -210, 14)
+
+[node name="MidPlatform" type="StaticBody2D" parent="Platforms"]
+position = Vector2(980, 354)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/MidPlatform"]
+shape = SubResource("RectangleShape2D_mid")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/MidPlatform"]
+color = Color(0.27, 0.39, 0.34, 1)
+polygon = PackedVector2Array(-190, -14, 190, -14, 190, 14, -190, 14)
+
+[node name="HighPlatform" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1480, 264)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/HighPlatform"]
+shape = SubResource("RectangleShape2D_high")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/HighPlatform"]
+color = Color(0.31, 0.44, 0.39, 1)
+polygon = PackedVector2Array(-215, -14, 215, -14, 215, 14, -215, 14)
+
+[node name="LeftWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(-80, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1960, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(120, 500)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(120, 500)
+
+[node name="HealthPickup" parent="." instance=ExtResource("5_health")]
+position = Vector2(980, 322)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Enemy1" parent="Enemies" instance=ExtResource("3_enemy")]
+position = Vector2(470, 520)
+display_name = "Red Fox"
+max_hp = 40
+attack = 8
+defense = 1
+patrol_speed = 78.0
+chase_speed = 128.0
+attack_cooldown = 0.9
+patrol_distance = 150.0
+chase_range = 300.0
+leash_range = 360.0
+body_color = Color(0.82, 0.29, 0.16, 1)
+accent_color = Color(1, 0.78, 0.36, 1)
+creature_style = "fox"
+
+[node name="Enemy2" parent="Enemies" instance=ExtResource("3_enemy")]
+position = Vector2(560, 430)
+display_name = "Armored Boar"
+max_hp = 95
+attack = 10
+defense = 5
+patrol_speed = 42.0
+chase_speed = 72.0
+attack_cooldown = 1.05
+attack_range = 52.0
+attack_stop_buffer = 22.0
+patrol_distance = 125.0
+chase_range = 250.0
+leash_range = 180.0
+body_color = Color(0.42, 0.34, 0.29, 1)
+accent_color = Color(0.86, 0.76, 0.55, 1)
+creature_style = "boar"
+immune_to_knockback = true
+
+[node name="Enemy3" parent="Enemies" instance=ExtResource("3_enemy")]
+position = Vector2(1510, 250)
+display_name = "Mire Lizard"
+max_hp = 130
+attack = 16
+defense = 4
+patrol_speed = 72.0
+chase_speed = 135.0
+attack_cooldown = 0.7
+attack_range = 54.0
+attack_stop_buffer = 18.0
+patrol_distance = 135.0
+chase_range = 310.0
+leash_range = 240.0
+body_color = Color(0.16, 0.52, 0.42, 1)
+accent_color = Color(0.52, 0.95, 0.52, 1)
+creature_style = "lizard"
+has_aoe = true
+aoe_range = 120.0
+aoe_damage_bonus = 9
+aoe_cast_time = 1.35
+aoe_cooldown = 4.2
+
+[node name="GoalArea" type="Area2D" parent="."]
+position = Vector2(1660, 206)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GoalArea"]
+shape = SubResource("RectangleShape2D_goal")
+
+[node name="Banner" type="Polygon2D" parent="GoalArea"]
+color = Color(1, 0.85, 0.22, 0.72)
+polygon = PackedVector2Array(-4, -56, 30, -42, -4, -28)
+
+[node name="Pole" type="Polygon2D" parent="GoalArea"]
+color = Color(0.12, 0.12, 0.12, 1)
+polygon = PackedVector2Array(-6, -56, 0, -56, 0, 56, -6, 56)
+
+[node name="RewardSpawn" type="Marker2D" parent="."]
+position = Vector2(1594, 226)
+
+[node name="DeathZone" type="Area2D" parent="."]
+position = Vector2(900, 760)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_death")
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]

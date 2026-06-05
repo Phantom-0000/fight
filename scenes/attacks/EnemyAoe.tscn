@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/attacks/enemy_aoe.gd" id="1_aoe"]
+
+[node name="EnemyAoe" type="Node2D"]
+z_index = 30
+script = ExtResource("1_aoe")

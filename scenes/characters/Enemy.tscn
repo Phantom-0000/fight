@@ -1,0 +1,72 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/components/combat_stats.gd" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/actors/actor_visual.gd" id="3_visual"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="5_hitbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(26, 42)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(32, 46)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
+size = Vector2(46, 24)
+
+[node name="Enemy" type="CharacterBody2D"]
+script = ExtResource("1_enemy")
+creature_style = "fox"
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("2_stats")
+max_hp = 40
+max_mp = 0
+attack = 8
+defense = 1
+move_speed = 80.0
+attack_cooldown = 0.9
+hit_stun_time = 0.18
+knockback_force = 230.0
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+body_color = Color(0.75, 0.24, 0.28, 1)
+accent_color = Color(0.95, 0.84, 0.38, 1)
+is_enemy = true
+creature_style = "fox"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -21)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -22)
+script = ExtResource("4_hurtbox")
+faction = "enemy"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="AttackHitbox" type="Area2D" parent="."]
+position = Vector2(-30, -27)
+script = ExtResource("5_hitbox")
+faction = "enemy"
+damage = 8
+knockback_force = 230.0
+hit_stun_time = 0.18
+active_time = 0.14
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
+shape = SubResource("RectangleShape2D_attack")
+disabled = true
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+offset_left = -26.0
+offset_top = -68.0
+offset_right = 26.0
+offset_bottom = -60.0
+max_value = 40.0
+value = 40.0
+show_percentage = false

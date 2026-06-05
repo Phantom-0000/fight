@@ -1,0 +1,87 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/components/combat_stats.gd" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/actors/actor_visual.gd" id="3_visual"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="5_hitbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(24, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(30, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
+size = Vector2(48, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_skill"]
+size = Vector2(92, 34)
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_player")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("2_stats")
+max_hp = 100
+max_mp = 50
+attack = 15
+defense = 3
+move_speed = 230.0
+jump_velocity = 480.0
+attack_cooldown = 0.28
+hit_stun_time = 0.18
+knockback_force = 310.0
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+body_color = Color(0.16, 0.5, 0.95, 1)
+accent_color = Color(1, 0.79, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -22)
+script = ExtResource("4_hurtbox")
+faction = "player"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="AttackHitbox" type="Area2D" parent="."]
+position = Vector2(30, -27)
+script = ExtResource("5_hitbox")
+faction = "player"
+damage = 15
+knockback_force = 310.0
+hit_stun_time = 0.18
+active_time = 0.12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
+shape = SubResource("RectangleShape2D_attack")
+disabled = true
+
+[node name="SkillHitbox" type="Area2D" parent="."]
+position = Vector2(46, -27)
+script = ExtResource("5_hitbox")
+faction = "player"
+damage = 25
+knockback_force = 390.0
+hit_stun_time = 0.26
+active_time = 0.18
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SkillHitbox"]
+shape = SubResource("RectangleShape2D_skill")
+disabled = true
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(140, -90)
+enabled = true
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0
+limit_left = -80
+limit_top = -180
+limit_right = 1980
+limit_bottom = 720
