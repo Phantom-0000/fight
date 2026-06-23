@@ -1,0 +1,270 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/second_area_chain_room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/level/door_visual.gd" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Enemy.tscn" id="5_enemy"]
+[ext_resource type="Script" path="res://scripts/actors/crystal_hunter.gd" id="6_hunter"]
+[ext_resource type="PackedScene" path="res://scenes/items/ManaPickup.tscn" id="7_mana"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1280, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_entry_platform"]
+size = Vector2(300, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 700)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(82, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
+size = Vector2(1600, 90)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_elite_health_fill"]
+bg_color = Color(0.72, 0.18, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_elite_health_bg"]
+bg_color = Color(0.07, 0.09, 0.08, 0.9)
+
+[node name="SecondArea02" type="Node2D"]
+script = ExtResource("1_room")
+level_id = "second_area_02"
+previous_level_id = "second_area_01"
+previous_scene_path = "res://scenes/levels/SecondArea01.tscn"
+next_level_id = "second_area_03"
+next_scene_path = "res://scenes/levels/SecondArea03.tscn"
+room_title = "Area 2-2"
+
+[node name="Sky" type="Polygon2D" parent="."]
+z_index = -30
+color = Color(0.35, 0.5, 0.56, 1)
+polygon = PackedVector2Array(-160, -220, 1440, -220, 1440, 740, -160, 740)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.16, 0.27, 0.3, 1)
+polygon = PackedVector2Array(-140, 470, 160, 350, 430, 430, 740, 335, 1020, 430, 1420, 365, 1440, 640, -140, 640)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Platforms"]
+position = Vector2(640, 548)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/Ground"]
+color = Color(0.14, 0.24, 0.22, 1)
+polygon = PackedVector2Array(-640, -28, 640, -28, 640, 28, -640, 28)
+
+[node name="EntryPlatform" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1120, 420)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/EntryPlatform"]
+shape = SubResource("RectangleShape2D_entry_platform")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/EntryPlatform"]
+color = Color(0.2, 0.34, 0.27, 1)
+polygon = PackedVector2Array(-150, -14, 150, -14, 150, 14, -150, 14)
+
+[node name="LeftWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(-40, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1320, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(1106, 388)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(1106, 388)
+
+[node name="Camera2D" parent="Player" index="7"]
+limit_left = -60
+limit_right = 1340
+
+[node name="UpperManaPickup" parent="." instance=ExtResource("7_mana")]
+position = Vector2(1036, 388)
+restore_amount = 20
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="CrystalShooterLeft" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(315, 520)
+display_name = "Crystal Shooter"
+soul_reward = 210
+max_hp = 54
+attack = 15
+defense = 2
+patrol_speed = 18.0
+chase_speed = 36.0
+attack_cooldown = 1.05
+attack_range = 34.0
+attack_stop_buffer = 14.0
+patrol_distance = 34.0
+chase_range = 560.0
+detection_height = 130.0
+leash_range = 520.0
+body_color = Color(0.22, 0.46, 0.56, 1)
+accent_color = Color(0.7, 0.96, 1, 1)
+creature_style = "crystal_shooter"
+has_projectile = true
+projectile_range = 520.0
+projectile_cast_time = 0.72
+projectile_cooldown = 1.85
+projectile_speed = 315.0
+projectile_damage_bonus = 0
+projectile_radius = 8.0
+projectile_core_color = Color(0.58, 0.92, 1, 0.9)
+projectile_shine_color = Color(0.92, 1, 1, 0.88)
+projectile_trail_color = Color(0.28, 0.78, 1, 0.24)
+
+[node name="CrystalHunter" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(650, 520)
+scale = Vector2(1.16, 1.16)
+script = ExtResource("6_hunter")
+display_name = "Crystal Hunter"
+soul_reward = 1500
+max_hp = 237
+attack = 21
+defense = 4
+patrol_speed = 46.0
+chase_speed = 102.0
+attack_cooldown = 1.12
+hit_stun_time = 0.15
+knockback_force = 250.0
+immune_to_knockback = true
+patrol_distance = 95.0
+chase_range = 430.0
+detection_height = 110.0
+attack_range = 62.0
+attack_stop_buffer = 22.0
+leash_range = 500.0
+body_color = Color(0.24, 0.38, 0.48, 1)
+accent_color = Color(0.78, 0.98, 1, 1)
+creature_style = "crystal_hunter"
+dash_range = 250.0
+combo_range = 96.0
+guard_range = 106.0
+guard_duration = 0.72
+guard_cooldown = 3.25
+dash_windup_time = 0.82
+dash_active_time = 0.28
+dash_recovery_time = 0.24
+dash_speed = 340.0
+combo_windup_time = 0.82
+combo_hit_active_time = 0.12
+combo_gap_time = 0.18
+combo_recovery_time = 0.38
+combo_small_hitbox_size = Vector2(78, 38)
+combo_large_hitbox_size = Vector2(136, 58)
+combo_final_damage_bonus = 3
+
+[node name="HealthBar" parent="Enemies/CrystalHunter" index="5"]
+offset_left = -72.0
+offset_top = -116.0
+offset_right = 72.0
+offset_bottom = -104.0
+max_value = 237.0
+value = 237.0
+theme_override_styles/fill = SubResource("StyleBoxFlat_elite_health_fill")
+theme_override_styles/background = SubResource("StyleBoxFlat_elite_health_bg")
+
+[node name="CrystalShooterRight" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(900, 520)
+display_name = "Crystal Shooter"
+soul_reward = 210
+max_hp = 54
+attack = 15
+defense = 2
+patrol_speed = 18.0
+chase_speed = 36.0
+attack_cooldown = 1.05
+attack_range = 34.0
+attack_stop_buffer = 14.0
+patrol_distance = 34.0
+chase_range = 560.0
+detection_height = 130.0
+leash_range = 520.0
+body_color = Color(0.22, 0.46, 0.56, 1)
+accent_color = Color(0.7, 0.96, 1, 1)
+creature_style = "crystal_shooter"
+has_projectile = true
+projectile_range = 520.0
+projectile_cast_time = 0.72
+projectile_cooldown = 1.85
+projectile_speed = 315.0
+projectile_damage_bonus = 0
+projectile_radius = 8.0
+projectile_core_color = Color(0.58, 0.92, 1, 0.9)
+projectile_shine_color = Color(0.92, 1, 1, 0.88)
+projectile_trail_color = Color(0.28, 0.78, 1, 0.24)
+
+[node name="ReturnArea" type="Area2D" parent="."]
+position = Vector2(1212, 376)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnArea"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Visual" type="Node2D" parent="ReturnArea"]
+script = ExtResource("4_door")
+door_type = 0
+
+[node name="OuterRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="NextAreaArea" type="Area2D" parent="."]
+position = Vector2(92, 490)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NextAreaArea"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Visual" type="Node2D" parent="NextAreaArea"]
+script = ExtResource("4_door")
+door_type = 0
+
+[node name="OuterRing" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="DeathZone" type="Area2D" parent="."]
+position = Vector2(640, 760)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_death")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

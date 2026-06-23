@@ -77,11 +77,27 @@ max_value = 50.0
 value = 50.0
 show_percentage = false
 
+[node name="SPLabel" type="Label" parent="Root"]
+offset_left = 18.0
+offset_top = 68.0
+offset_right = 128.0
+offset_bottom = 90.0
+text = "SP"
+
+[node name="SPBar" type="ProgressBar" parent="Root"]
+offset_left = 126.0
+offset_top = 70.0
+offset_right = 326.0
+offset_bottom = 86.0
+max_value = 30.0
+value = 30.0
+show_percentage = false
+
 [node name="StatsPanel" type="Panel" parent="Root"]
 offset_left = 18.0
-offset_top = 72.0
+offset_top = 100.0
 offset_right = 326.0
-offset_bottom = 126.0
+offset_bottom = 178.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_guide_panel")
 
 [node name="StatsTitle" type="Label" parent="Root/StatsPanel"]
@@ -97,22 +113,24 @@ text = "Stats"
 offset_left = 12.0
 offset_top = 26.0
 offset_right = 296.0
-offset_bottom = 48.0
+offset_bottom = 72.0
 theme_override_colors/font_color = Color(0.9, 0.98, 0.94, 1)
 theme_override_font_sizes/font_size = 13
-text = "ATK  0    DEF  0    SPD  0"
+text = "LV  1    Souls  0
+ATK  0    DEF  0    SPD  0"
 
 [node name="MessageLabel" type="Label" parent="Root"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -180.0
-offset_top = 92.0
-offset_right = 180.0
-offset_bottom = 132.0
-theme_override_font_sizes/font_size = 24
+offset_left = -330.0
+offset_top = 178.0
+offset_right = 330.0
+offset_bottom = 246.0
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="RewardPanel" type="Panel" parent="Root"]
 visible = false
@@ -150,19 +168,19 @@ text = "+10 HP, +10 MP"
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -296.0
+offset_left = -360.0
 offset_top = 12.0
 offset_right = -18.0
-offset_bottom = 112.0
+offset_bottom = 168.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_guide_panel")
 
 [node name="RestartButton" type="Button" parent="Root"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -412.0
+offset_left = -476.0
 offset_top = 12.0
-offset_right = -308.0
+offset_right = -372.0
 offset_bottom = 42.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 14
@@ -175,9 +193,9 @@ text = "Restart"
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -412.0
+offset_left = -476.0
 offset_top = 48.0
-offset_right = -308.0
+offset_right = -372.0
 offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 14
@@ -189,7 +207,7 @@ text = "Pause"
 [node name="GuideTitle" type="Label" parent="Root/GuidePanel"]
 offset_left = 12.0
 offset_top = 8.0
-offset_right = 266.0
+offset_right = 330.0
 offset_bottom = 28.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 15
@@ -198,13 +216,27 @@ text = "Controls"
 [node name="GuideText" type="Label" parent="Root/GuidePanel"]
 offset_left = 12.0
 offset_top = 34.0
-offset_right = 266.0
-offset_bottom = 88.0
+offset_right = 330.0
+offset_bottom = 154.0
 theme_override_colors/font_color = Color(0.92, 0.97, 1, 1)
 theme_override_font_sizes/font_size = 13
 text = "Move  A/D or Arrows
-Jump  Space
-Attack  J    Skill  K    Dodge  L"
+Jump  Space    Interact E
+Style  Short Sword
+J Combo    K Magic Bolt
+Dodge L    Pause Esc
+Menu I    Map M    Stats P
+Items 1-4"
+
+[node name="QuickItemDisplay" type="Panel" parent="Root"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -60.0
+offset_right = 354.0
+offset_bottom = -18.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_guide_panel")
 
 [node name="PauseOverlay" type="Control" parent="Root"]
 visible = false
@@ -230,9 +262,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -120.0
-offset_top = -82.0
+offset_top = -126.0
 offset_right = 120.0
-offset_bottom = 82.0
+offset_bottom = 126.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_guide_panel")
@@ -271,6 +303,254 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
 text = "Restart"
 
+[node name="KillRoomEnemiesButton" type="Button" parent="Root/PauseOverlay/MenuPanel"]
+offset_left = 36.0
+offset_top = 146.0
+offset_right = 204.0
+offset_bottom = 178.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Kill Enemies"
+
+[node name="PauseMainMenuButton" type="Button" parent="Root/PauseOverlay/MenuPanel"]
+offset_left = 36.0
+offset_top = 190.0
+offset_right = 204.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Main Menu"
+
+[node name="InventoryOverlay" type="Control" parent="Root"]
+visible = false
+process_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Root/InventoryOverlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.035, 0.5)
+
+[node name="MenuPanel" type="Panel" parent="Root/InventoryOverlay"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -160.0
+offset_right = 220.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_guide_panel")
+
+[node name="TitleLabel" type="Label" parent="Root/InventoryOverlay/MenuPanel"]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 42.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "Menu"
+
+[node name="ItemTabButton" type="Button" parent="Root/InventoryOverlay/MenuPanel"]
+offset_left = 24.0
+offset_top = 56.0
+offset_right = 112.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Items"
+
+[node name="SkillTabButton" type="Button" parent="Root/InventoryOverlay/MenuPanel"]
+offset_left = 122.0
+offset_top = 56.0
+offset_right = 210.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Skills"
+
+[node name="StyleTabButton" type="Button" parent="Root/InventoryOverlay/MenuPanel"]
+offset_left = 220.0
+offset_top = 56.0
+offset_right = 308.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Style"
+
+[node name="CloseButton" type="Button" parent="Root/InventoryOverlay/MenuPanel"]
+offset_left = 328.0
+offset_top = 56.0
+offset_right = 416.0
+offset_bottom = 88.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Close"
+
+[node name="ItemsPage" type="Control" parent="Root/InventoryOverlay/MenuPanel"]
+offset_left = 24.0
+offset_top = 104.0
+offset_right = 416.0
+offset_bottom = 292.0
+
+[node name="HotbarTitle" type="Label" parent="Root/InventoryOverlay/MenuPanel/ItemsPage"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 392.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Quick Slots 1-4"
+
+[node name="HotbarSlots" type="Control" parent="Root/InventoryOverlay/MenuPanel/ItemsPage"]
+offset_left = 0.0
+offset_top = 28.0
+offset_right = 392.0
+offset_bottom = 66.0
+
+[node name="BackpackTitle" type="Label" parent="Root/InventoryOverlay/MenuPanel/ItemsPage"]
+offset_left = 0.0
+offset_top = 82.0
+offset_right = 392.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Backpack"
+
+[node name="BackpackGrid" type="Control" parent="Root/InventoryOverlay/MenuPanel/ItemsPage"]
+offset_left = 0.0
+offset_top = 110.0
+offset_right = 392.0
+offset_bottom = 224.0
+
+[node name="ItemHint" type="Label" parent="Root/InventoryOverlay/MenuPanel/ItemsPage"]
+offset_left = 0.0
+offset_top = 230.0
+offset_right = 392.0
+offset_bottom = 254.0
+theme_override_colors/font_color = Color(0.78, 0.9, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+text = "Slots 1/2 are fixed flasks. Slots 3/4 are free."
+
+[node name="SkillsPage" type="Control" parent="Root/InventoryOverlay/MenuPanel"]
+visible = false
+offset_left = 24.0
+offset_top = 104.0
+offset_right = 416.0
+offset_bottom = 292.0
+
+[node name="SkillCurrentLabel" type="Label" parent="Root/InventoryOverlay/MenuPanel/SkillsPage"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 392.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Current: Magic Bolt"
+
+[node name="MagicBoltButton" type="Button" parent="Root/InventoryOverlay/MenuPanel/SkillsPage"]
+offset_left = 0.0
+offset_top = 40.0
+offset_right = 220.0
+offset_bottom = 74.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Magic Bolt"
+
+[node name="ToadBurstButton" type="Button" parent="Root/InventoryOverlay/MenuPanel/SkillsPage"]
+offset_left = 0.0
+offset_top = 86.0
+offset_right = 220.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Toad Burst (Locked)"
+
+[node name="StylePage" type="Control" parent="Root/InventoryOverlay/MenuPanel"]
+visible = false
+offset_left = 24.0
+offset_top = 104.0
+offset_right = 416.0
+offset_bottom = 292.0
+
+[node name="StyleCurrentLabel" type="Label" parent="Root/InventoryOverlay/MenuPanel/StylePage"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 392.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Current: Short Sword"
+
+[node name="ShortSwordButton" type="Button" parent="Root/InventoryOverlay/MenuPanel/StylePage"]
+offset_left = 0.0
+offset_top = 40.0
+offset_right = 220.0
+offset_bottom = 74.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "> Short Sword"
+
+[node name="GreatswordButton" type="Button" parent="Root/InventoryOverlay/MenuPanel/StylePage"]
+offset_left = 0.0
+offset_top = 86.0
+offset_right = 220.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_restart_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_restart_pressed")
+text = "Greatsword"
+
+[node name="StyleDescriptionLabel" type="Label" parent="Root/InventoryOverlay/MenuPanel/StylePage"]
+offset_left = 0.0
+offset_top = 140.0
+offset_right = 392.0
+offset_bottom = 188.0
+theme_override_colors/font_color = Color(0.78, 0.9, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+text = "Fast and flexible. J is a three-hit combo. K uses the selected MP skill."
+
 [node name="FailurePanel" type="Panel" parent="Root"]
 visible = false
 process_mode = 3
@@ -291,18 +571,19 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_guide_panel")
 offset_left = 18.0
 offset_top = 18.0
 offset_right = 282.0
-offset_bottom = 50.0
+offset_bottom = 66.0
 theme_override_colors/font_color = Color(1, 0.68, 0.62, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 horizontal_alignment = 1
+vertical_alignment = 1
 text = "You Died"
 
 [node name="RetryButton" type="Button" parent="Root/FailurePanel"]
 process_mode = 3
 offset_left = 58.0
-offset_top = 68.0
+offset_top = 76.0
 offset_right = 242.0
-offset_bottom = 102.0
+offset_bottom = 110.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")
@@ -313,9 +594,9 @@ text = "Retry"
 [node name="FailureMainMenuButton" type="Button" parent="Root/FailurePanel"]
 process_mode = 3
 offset_left = 58.0
-offset_top = 118.0
+offset_top = 124.0
 offset_right = 242.0
-offset_bottom = 152.0
+offset_bottom = 158.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_restart_normal")

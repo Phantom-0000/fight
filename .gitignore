@@ -5,4 +5,13 @@
 # Local export output
 /builds/windows/
 /fight.exe
+/fight.console.exe
 /fight.pck
+
+# Local diagnostic SceneTree scripts
+/count_enemies.gd
+/count_enemies.gd.uid
+/sim.gd
+/sim.gd.uid
+/test.gd
+/test.gd.uid

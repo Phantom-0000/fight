@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/actors/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/components/combat_stats.gd" id="2_stats"]
@@ -17,6 +17,9 @@ size = Vector2(48, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_skill"]
 size = Vector2(92, 34)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_greatsword"]
+points = PackedVector2Array(0, -72, 39, -66, 74, -48, 101, -22, 112, 0, 101, 22, 74, 48, 39, 66, 0, 72)
 
 [node name="Player" type="CharacterBody2D"]
 script = ExtResource("1_player")
@@ -74,6 +77,19 @@ active_time = 0.18
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SkillHitbox"]
 shape = SubResource("RectangleShape2D_skill")
+disabled = true
+
+[node name="GreatswordHitbox" type="Area2D" parent="."]
+position = Vector2(0, -28)
+script = ExtResource("5_hitbox")
+faction = "player"
+damage = 24
+knockback_force = 480.0
+hit_stun_time = 0.28
+active_time = 0.18
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GreatswordHitbox"]
+shape = SubResource("ConvexPolygonShape2D_greatsword")
 disabled = true
 
 [node name="Camera2D" type="Camera2D" parent="."]

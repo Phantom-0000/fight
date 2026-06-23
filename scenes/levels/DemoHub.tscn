@@ -1,0 +1,99 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/demo_hub.gd" id="1_hub"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/level/door_visual.gd" id="4_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(2600, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 720)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(82, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
+size = Vector2(2920, 90)
+
+[node name="DemoHub" type="Node2D"]
+script = ExtResource("1_hub")
+
+[node name="Sky" type="Polygon2D" parent="."]
+z_index = -30
+color = Color(0.38, 0.54, 0.6, 1)
+polygon = PackedVector2Array(-160, -220, 2760, -220, 2760, 740, -160, 740)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.17, 0.29, 0.3, 1)
+polygon = PackedVector2Array(-140, 500, 260, 380, 620, 450, 980, 350, 1360, 430, 1760, 340, 2240, 430, 2740, 360, 2760, 640, -140, 640)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1300, 548)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/Ground"]
+color = Color(0.13, 0.23, 0.21, 1)
+polygon = PackedVector2Array(-1300, -28, 1300, -28, 1300, 28, -1300, 28)
+
+[node name="LeftWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(-40, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(2640, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(2420, 500)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(2420, 500)
+
+[node name="Camera2D" parent="Player" index="7"]
+limit_left = -60
+limit_right = 2660
+
+[node name="ReturnArea" type="Area2D" parent="."]
+position = Vector2(2520, 490)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnArea"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Visual" type="Node2D" parent="ReturnArea"]
+script = ExtResource("4_door")
+door_type = 1
+
+[node name="OuterRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(1, 0.72, 0.12, 0.32)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(1, 0.9, 0.32, 0.42)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(1, 0.82, 0.18, 0.58)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.24, 0.19, 0.08, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="DeathZone" type="Area2D" parent="."]
+position = Vector2(1300, 760)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_death")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

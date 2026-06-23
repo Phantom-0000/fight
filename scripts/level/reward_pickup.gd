@@ -4,13 +4,16 @@ signal picked_up(newly_claimed: bool, summary: String)
 
 @export var reward_id: String = "level_01_clear_reward"
 @export var reward_name: String = "Training Charm"
-@export var max_hp_bonus: int = 10
-@export var max_mp_bonus: int = 10
-@export var attack_bonus: int = 2
-@export var defense_bonus: int = 1
+@export var max_hp_bonus: int = 0
+@export var max_mp_bonus: int = 0
+@export var attack_bonus: int = 0
+@export var defense_bonus: int = 0
 @export var move_speed_bonus: float = 0.0
 @export var jump_velocity_bonus: float = 0.0
 @export var mp_regen_bonus: float = 0.0
+@export var unlock_skill_id: String = ""
+@export var unlock_ability_id: String = ""
+@export var unlock_world_flag_id: String = ""
 
 @onready var visual: Node2D = $Visual
 
@@ -56,6 +59,12 @@ func reward_summary() -> String:
 		parts.append("+%d JUMP" % int(jump_velocity_bonus))
 	if mp_regen_bonus != 0.0:
 		parts.append("+%.1f MP Regen" % mp_regen_bonus)
+	if not unlock_skill_id.is_empty():
+		parts.append("Skill: %s" % PlayerProgress.get_skill_display_name(unlock_skill_id))
+	if not unlock_ability_id.is_empty():
+		parts.append("Ability: %s" % PlayerProgress.get_ability_display_name(unlock_ability_id))
+	if not unlock_world_flag_id.is_empty():
+		parts.append("Key Item: %s" % PlayerProgress.get_world_flag_display_name(unlock_world_flag_id))
 	return ", ".join(parts)
 
 
@@ -71,7 +80,13 @@ func _on_body_entered(body: Node2D) -> void:
 	var bonuses := reward_bonuses()
 	var newly_claimed := PlayerProgress.claim_reward(reward_id, bonuses)
 	if newly_claimed:
-		PlayerProgress.apply_reward_to_stats(body.get_node("Stats"), bonuses)
+		if not unlock_skill_id.is_empty():
+			PlayerProgress.unlock_skill(unlock_skill_id)
+			PlayerProgress.set_selected_skill(unlock_skill_id)
+		if not unlock_ability_id.is_empty():
+			PlayerProgress.unlock_ability(unlock_ability_id)
+		if not unlock_world_flag_id.is_empty():
+			PlayerProgress.set_world_flag(unlock_world_flag_id)
 	SoundManager.play_reward()
 	picked_up.emit(newly_claimed, reward_summary())
 	queue_free()

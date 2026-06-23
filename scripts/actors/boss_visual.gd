@@ -61,6 +61,12 @@ func _draw() -> void:
 		belly_center.y = -29.0
 		belly_radius = Vector2(40.0, 20.0)
 		eye_y = -67.0
+	elif pose == "spit_charge" or pose == "spit_windup":
+		body_center.y = -39.0
+		body_radius = Vector2(69.0, 39.0)
+		belly_center.y = -32.0
+		belly_radius = Vector2(38.0, 23.0)
+		eye_y = -76.0
 	elif pose == "leap" or pose == "smash_fall":
 		body_center.y = -57.0
 		body_radius = Vector2(54.0, 48.0)
@@ -91,7 +97,13 @@ func _draw() -> void:
 
 	var mouth_y := -49.0
 	var mouth_end := 24.0
-	if pose == "spit":
+	if pose == "spit_charge" or pose == "spit_windup":
+		var charge_center := Vector2(34.0 * facing_dir, mouth_y)
+		draw_circle(charge_center, 15.0, Color(0.72, 1.0, 0.36, 0.2))
+		draw_arc(charge_center, 16.0, 0.0, TAU, 28, Color(0.82, 1.0, 0.42, 0.62), 3.0)
+		draw_circle(charge_center, 6.0, Color(0.92, 1.0, 0.55, 0.8))
+		draw_circle(charge_center - Vector2(9.0 * facing_dir, 0.0), 5.0, Color(0.05, 0.1, 0.06, 1.0))
+	elif pose == "spit":
 		draw_circle(Vector2(34.0 * facing_dir, mouth_y), 11.0, Color(0.05, 0.1, 0.06, 1.0))
 	elif enraged:
 		draw_line(Vector2(-mouth_end, mouth_y + 5.0), Vector2(0.0, mouth_y - 1.0), accent_color.darkened(0.15), 4.0)

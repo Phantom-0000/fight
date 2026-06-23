@@ -1,0 +1,130 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/elite_room.gd" id="1_elite_room"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/characters/BirdElite.tscn" id="4_bird"]
+[ext_resource type="Script" path="res://scripts/level/door_visual.gd" id="5_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1400, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 720)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_teleporter"]
+size = Vector2(82, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
+size = Vector2(1680, 90)
+
+[node name="EliteRoom" type="Node2D"]
+script = ExtResource("1_elite_room")
+
+[node name="Sky" type="Polygon2D" parent="."]
+z_index = -30
+color = Color(0.31, 0.45, 0.54, 1)
+polygon = PackedVector2Array(-180, -220, 1580, -220, 1580, 740, -180, 740)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.17, 0.25, 0.3, 1)
+polygon = PackedVector2Array(-160, 480, 130, 355, 390, 430, 705, 325, 1010, 425, 1330, 350, 1580, 455, 1580, 640, -160, 640)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Platforms"]
+position = Vector2(700, 548)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/Ground"]
+color = Color(0.14, 0.23, 0.24, 1)
+polygon = PackedVector2Array(-700, -28, 700, -28, 700, 28, -700, 28)
+
+[node name="LeftWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(-40, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1440, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(155, 500)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(155, 500)
+
+[node name="Camera2D" parent="Player" index="7"]
+limit_left = -60
+limit_right = 1460
+
+[node name="BirdElite" parent="." instance=ExtResource("4_bird")]
+position = Vector2(780, 520)
+
+[node name="ReturnArea" type="Area2D" parent="."]
+position = Vector2(82, 490)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnArea"]
+shape = SubResource("RectangleShape2D_teleporter")
+
+[node name="Visual" type="Node2D" parent="ReturnArea"]
+script = ExtResource("5_door")
+door_type = 0
+
+[node name="OuterRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="NpcTeleporterArea" type="Area2D" parent="."]
+position = Vector2(1320, 490)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NpcTeleporterArea"]
+shape = SubResource("RectangleShape2D_teleporter")
+
+[node name="Visual" type="Node2D" parent="NpcTeleporterArea"]
+script = ExtResource("5_door")
+door_type = 0
+active = false
+
+[node name="OuterRing" type="Polygon2D" parent="NpcTeleporterArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="NpcTeleporterArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="NpcTeleporterArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="NpcTeleporterArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="DeathZone" type="Area2D" parent="."]
+position = Vector2(700, 760)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_death")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

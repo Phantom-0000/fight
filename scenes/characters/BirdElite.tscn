@@ -1,0 +1,60 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/bird_elite.gd" id="1_bird"]
+[ext_resource type="Script" path="res://scripts/components/combat_stats.gd" id="2_stats"]
+[ext_resource type="Script" path="res://scripts/actors/bird_elite_visual.gd" id="3_visual"]
+[ext_resource type="Script" path="res://scripts/components/hurtbox.gd" id="4_hurtbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(62, 58)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurtbox"]
+size = Vector2(84, 76)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.72, 0.18, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.07, 0.09, 0.08, 0.9)
+
+[node name="BirdElite" type="CharacterBody2D"]
+z_index = 20
+script = ExtResource("1_bird")
+soul_reward = 1200
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("2_stats")
+max_hp = 260
+max_mp = 0
+attack = 18
+defense = 4
+move_speed = 115.0
+attack_cooldown = 0.95
+hit_stun_time = 0.12
+knockback_force = 330.0
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("3_visual")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -34)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -43)
+script = ExtResource("4_hurtbox")
+faction = "enemy"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_hurtbox")
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+offset_left = -72.0
+offset_top = -116.0
+offset_right = 72.0
+offset_bottom = -104.0
+max_value = 260.0
+value = 260.0
+show_percentage = false
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")

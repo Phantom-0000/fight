@@ -19,6 +19,7 @@ bg_color = Color(0.07, 0.09, 0.08, 0.9)
 
 [node name="BossToad" type="CharacterBody2D"]
 script = ExtResource("1_boss")
+soul_reward = 3000
 
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("2_stats")

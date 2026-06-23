@@ -1,6 +1,8 @@
 class_name BossBullet
 extends Area2D
 
+const DamageInfo := preload("res://scripts/combat/damage_info.gd")
+
 @export var radius: float = 11.0
 @export var faction: String = "enemy"
 
@@ -84,14 +86,14 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	_hit_targets[target_id] = true
 
-	area.receive_hit({
-		"source": source_actor,
-		"faction": faction,
-		"damage": damage,
-		"knockback_direction": _velocity.normalized(),
-		"knockback_force": knockback_force,
-		"hit_stun_time": hit_stun_time,
-	})
+	var info := DamageInfo.new()
+	info.source = source_actor
+	info.faction = faction
+	info.damage = damage
+	info.knockback_direction = _velocity.normalized()
+	info.knockback_force = knockback_force
+	info.hit_stun_time = hit_stun_time
+	area.receive_hit(info)
 	queue_free()
 
 

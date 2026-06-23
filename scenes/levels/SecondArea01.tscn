@@ -1,0 +1,237 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/level/second_area_01.gd" id="1_second_area"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/level/door_visual.gd" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/characters/Enemy.tscn" id="5_enemy"]
+[ext_resource type="Script" path="res://scripts/actors/shell_crawler.gd" id="6_shell"]
+[ext_resource type="Script" path="res://scripts/actors/hopper_enemy.gd" id="7_hopper"]
+[ext_resource type="Script" path="res://scripts/actors/spore_enemy.gd" id="8_spore"]
+[ext_resource type="PackedScene" path="res://scenes/items/HealthPickup.tscn" id="9_health"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
+size = Vector2(1280, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_upper"]
+size = Vector2(1050, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(40, 700)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(82, 112)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shell_attack"]
+size = Vector2(66, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper_attack"]
+size = Vector2(54, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_death"]
+size = Vector2(1600, 90)
+
+[node name="SecondArea01" type="Node2D"]
+script = ExtResource("1_second_area")
+
+[node name="Sky" type="Polygon2D" parent="."]
+z_index = -30
+color = Color(0.36, 0.52, 0.58, 1)
+polygon = PackedVector2Array(-160, -220, 1440, -220, 1440, 740, -160, 740)
+
+[node name="Backdrop" type="Polygon2D" parent="."]
+z_index = -20
+color = Color(0.17, 0.28, 0.3, 1)
+polygon = PackedVector2Array(-140, 475, 180, 365, 460, 430, 760, 335, 1060, 420, 1420, 360, 1440, 640, -140, 640)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Ground" type="StaticBody2D" parent="Platforms"]
+position = Vector2(640, 548)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Ground"]
+shape = SubResource("RectangleShape2D_ground")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/Ground"]
+color = Color(0.14, 0.24, 0.22, 1)
+polygon = PackedVector2Array(-640, -28, 640, -28, 640, 28, -640, 28)
+
+[node name="UpperWalkway" type="StaticBody2D" parent="Platforms"]
+position = Vector2(505, 412)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/UpperWalkway"]
+shape = SubResource("RectangleShape2D_upper")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/UpperWalkway"]
+color = Color(0.2, 0.34, 0.27, 1)
+polygon = PackedVector2Array(-525, -14, 525, -14, 525, 14, -525, 14)
+
+[node name="LeftWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(-40, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="RightWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(1320, 260)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(170, 380)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(170, 380)
+
+[node name="Camera2D" parent="Player" index="7"]
+limit_left = -60
+limit_right = 1340
+
+[node name="LowerHealthPickup" parent="." instance=ExtResource("9_health")]
+position = Vector2(860, 502)
+heal_amount = 20
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="ShellCrawler" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(760, 520)
+script = ExtResource("6_shell")
+display_name = "Shell Crawler"
+soul_reward = 210
+max_hp = 96
+attack = 20
+defense = 4
+patrol_speed = 34.0
+chase_speed = 62.0
+attack_cooldown = 1.15
+attack_range = 62.0
+attack_stop_buffer = 22.0
+melee_windup_time = 0.78
+melee_active_time = 0.17
+melee_recovery_time = 0.3
+melee_lunge_speed = 54.0
+patrol_distance = 70.0
+chase_range = 280.0
+leash_range = 260.0
+body_color = Color(0.25, 0.42, 0.46, 1)
+accent_color = Color(0.78, 0.94, 0.82, 1)
+creature_style = "shell"
+
+[node name="CollisionShape2D" parent="Enemies/ShellCrawler/AttackHitbox" index="0"]
+shape = SubResource("RectangleShape2D_shell_attack")
+
+[node name="Hopper" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(620, 380)
+script = ExtResource("7_hopper")
+display_name = "Cave Hopper"
+soul_reward = 190
+max_hp = 66
+attack = 18
+defense = 3
+patrol_speed = 52.0
+chase_speed = 105.0
+attack_cooldown = 1.25
+attack_range = 78.0
+attack_stop_buffer = 28.0
+patrol_distance = 95.0
+chase_range = 280.0
+leash_range = 260.0
+knockback_force = 245.0
+body_color = Color(0.2, 0.48, 0.34, 1)
+accent_color = Color(0.72, 1, 0.44, 1)
+creature_style = "hopper"
+leap_windup_time = 0.52
+leap_active_time = 0.36
+leap_recovery_time = 0.24
+leap_speed = 245.0
+leap_up_velocity = -205.0
+
+[node name="CollisionShape2D" parent="Enemies/Hopper/AttackHitbox" index="0"]
+shape = SubResource("RectangleShape2D_hopper_attack")
+
+[node name="Sporeling" parent="Enemies" instance=ExtResource("5_enemy")]
+position = Vector2(610, 520)
+script = ExtResource("8_spore")
+display_name = "Sporeling"
+soul_reward = 200
+max_hp = 63
+attack = 12
+defense = 2
+patrol_speed = 18.0
+chase_speed = 42.0
+attack_cooldown = 1.2
+attack_range = 34.0
+attack_stop_buffer = 12.0
+patrol_distance = 52.0
+chase_range = 230.0
+leash_range = 240.0
+body_color = Color(0.38, 0.52, 0.32, 1)
+accent_color = Color(0.76, 1, 0.48, 1)
+creature_style = "spore"
+has_aoe = true
+aoe_trigger_range = 82.0
+aoe_range = 76.0
+aoe_damage_bonus = 5
+aoe_cast_time = 0.95
+aoe_cooldown = 3.4
+
+[node name="ReturnArea" type="Area2D" parent="."]
+position = Vector2(92, 350)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnArea"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Visual" type="Node2D" parent="ReturnArea"]
+script = ExtResource("4_door")
+door_type = 0
+
+[node name="OuterRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="ReturnArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="NextAreaArea" type="Area2D" parent="."]
+position = Vector2(92, 490)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="NextAreaArea"]
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Visual" type="Node2D" parent="NextAreaArea"]
+script = ExtResource("4_door")
+door_type = 0
+
+[node name="OuterRing" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="NextAreaArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
+[node name="DeathZone" type="Area2D" parent="."]
+position = Vector2(640, 760)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone"]
+shape = SubResource("RectangleShape2D_death")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

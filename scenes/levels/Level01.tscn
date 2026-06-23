@@ -1,10 +1,12 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/level/level_01.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/characters/Enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/items/HealthPickup.tscn" id="5_health"]
+[ext_resource type="PackedScene" path="res://scenes/items/InventoryItemPickup.tscn" id="7_item"]
+[ext_resource type="Script" path="res://scripts/level/door_visual.gd" id="8_door"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1900, 56)
@@ -17,6 +19,12 @@ size = Vector2(380, 28)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_high"]
 size = Vector2(430, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_secret"]
+size = Vector2(330, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wood_wall"]
+size = Vector2(30, 160)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(40, 700)
@@ -82,6 +90,30 @@ shape = SubResource("RectangleShape2D_high")
 color = Color(0.31, 0.44, 0.39, 1)
 polygon = PackedVector2Array(-215, -14, 215, -14, 215, 14, -215, 14)
 
+[node name="SecretPlatform" type="StaticBody2D" parent="Platforms"]
+position = Vector2(430, 330)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/SecretPlatform"]
+shape = SubResource("RectangleShape2D_secret")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/SecretPlatform"]
+color = Color(0.3, 0.42, 0.35, 1)
+polygon = PackedVector2Array(-165, -14, 165, -14, 165, 14, -165, 14)
+
+[node name="WoodWall" type="StaticBody2D" parent="Platforms"]
+position = Vector2(450, 250)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/WoodWall"]
+shape = SubResource("RectangleShape2D_wood_wall")
+
+[node name="Visual" type="Polygon2D" parent="Platforms/WoodWall"]
+color = Color(0.5, 0.32, 0.16, 1)
+polygon = PackedVector2Array(-15, -80, 15, -80, 15, 80, -15, 80)
+
+[node name="Planks" type="Polygon2D" parent="Platforms/WoodWall"]
+color = Color(0.77, 0.54, 0.28, 1)
+polygon = PackedVector2Array(-10, -71, -3, -71, -3, 71, -10, 71, 3, -71, 10, -71, 10, 71, 3, 71)
+
 [node name="LeftWall" type="StaticBody2D" parent="Platforms"]
 position = Vector2(-80, 260)
 
@@ -100,20 +132,59 @@ position = Vector2(120, 500)
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(120, 500)
 
+[node name="Camera2D" parent="Player" index="7"]
+limit_left = -100
+limit_right = 1980
+
+[node name="HiddenTeleporterArea" type="Area2D" parent="."]
+position = Vector2(24, 490)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HiddenTeleporterArea"]
+shape = SubResource("RectangleShape2D_goal")
+
+[node name="Visual" type="Node2D" parent="HiddenTeleporterArea"]
+script = ExtResource("8_door")
+door_type = 1
+active = false
+
+[node name="OuterRing" type="Polygon2D" parent="HiddenTeleporterArea/Visual"]
+color = Color(1, 0.72, 0.12, 0.32)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="HiddenTeleporterArea/Visual"]
+color = Color(1, 0.9, 0.32, 0.42)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="HiddenTeleporterArea/Visual"]
+color = Color(1, 0.82, 0.18, 0.58)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="HiddenTeleporterArea/Visual"]
+color = Color(0.24, 0.19, 0.08, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
+
 [node name="HealthPickup" parent="." instance=ExtResource("5_health")]
-position = Vector2(980, 322)
+position = Vector2(535, 298)
+
+[node name="SecretHealthPickup" parent="." instance=ExtResource("7_item")]
+position = Vector2(335, 298)
+item_id = "life_flask_upgrade"
+count = 1
+pickup_id = "level_01_secret_hp_pickup"
 
 [node name="Enemies" type="Node2D" parent="."]
 
 [node name="Enemy1" parent="Enemies" instance=ExtResource("3_enemy")]
-position = Vector2(470, 520)
+position = Vector2(620, 520)
 display_name = "Red Fox"
+soul_reward = 90
 max_hp = 40
 attack = 8
 defense = 1
 patrol_speed = 78.0
 chase_speed = 128.0
 attack_cooldown = 0.9
+melee_windup_time = 0.46
 patrol_distance = 150.0
 chase_range = 300.0
 leash_range = 360.0
@@ -122,8 +193,9 @@ accent_color = Color(1, 0.78, 0.36, 1)
 creature_style = "fox"
 
 [node name="Enemy2" parent="Enemies" instance=ExtResource("3_enemy")]
-position = Vector2(560, 430)
+position = Vector2(980, 340)
 display_name = "Armored Boar"
+soul_reward = 130
 max_hp = 95
 attack = 10
 defense = 5
@@ -132,6 +204,7 @@ chase_speed = 72.0
 attack_cooldown = 1.05
 attack_range = 52.0
 attack_stop_buffer = 22.0
+melee_windup_time = 0.76
 patrol_distance = 125.0
 chase_range = 250.0
 leash_range = 180.0
@@ -143,6 +216,7 @@ immune_to_knockback = true
 [node name="Enemy3" parent="Enemies" instance=ExtResource("3_enemy")]
 position = Vector2(1510, 250)
 display_name = "Mire Lizard"
+soul_reward = 160
 max_hp = 130
 attack = 16
 defense = 4
@@ -169,13 +243,25 @@ position = Vector2(1660, 206)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="GoalArea"]
 shape = SubResource("RectangleShape2D_goal")
 
-[node name="Banner" type="Polygon2D" parent="GoalArea"]
-color = Color(1, 0.85, 0.22, 0.72)
-polygon = PackedVector2Array(-4, -56, 30, -42, -4, -28)
+[node name="Visual" type="Node2D" parent="GoalArea"]
+script = ExtResource("8_door")
+door_type = 0
 
-[node name="Pole" type="Polygon2D" parent="GoalArea"]
-color = Color(0.12, 0.12, 0.12, 1)
-polygon = PackedVector2Array(-6, -56, 0, -56, 0, 56, -6, 56)
+[node name="OuterRing" type="Polygon2D" parent="GoalArea/Visual"]
+color = Color(0.22, 0.85, 1, 0.28)
+polygon = PackedVector2Array(0, -54, 31, -38, 41, 0, 31, 38, 0, 54, -31, 38, -41, 0, -31, -38)
+
+[node name="InnerRing" type="Polygon2D" parent="GoalArea/Visual"]
+color = Color(0.72, 1, 0.92, 0.36)
+polygon = PackedVector2Array(0, -34, 21, -23, 27, 0, 21, 23, 0, 34, -21, 23, -27, 0, -21, -23)
+
+[node name="Core" type="Polygon2D" parent="GoalArea/Visual"]
+color = Color(0.85, 1, 0.78, 0.5)
+polygon = PackedVector2Array(0, -18, 12, -10, 16, 0, 12, 10, 0, 18, -12, 10, -16, 0, -12, -10)
+
+[node name="Base" type="Polygon2D" parent="GoalArea/Visual"]
+color = Color(0.15, 0.24, 0.26, 1)
+polygon = PackedVector2Array(-38, 42, 38, 42, 30, 58, -30, 58)
 
 [node name="RewardSpawn" type="Marker2D" parent="."]
 position = Vector2(1594, 226)

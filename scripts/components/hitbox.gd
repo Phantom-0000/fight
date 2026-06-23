@@ -1,6 +1,8 @@
 class_name Hitbox
 extends Area2D
 
+const DamageInfo := preload("res://scripts/combat/damage_info.gd")
+
 @export var faction: String = "neutral"
 @export var damage: int = 1
 @export var knockback_force: float = 260.0
@@ -93,11 +95,11 @@ func _on_area_entered(area: Area2D) -> void:
 		if abs(delta_position.x) > 0.01:
 			knockback_direction.x = -1.0 if delta_position.x < 0.0 else 1.0
 
-	area.receive_hit({
-		"source": owner_actor,
-		"faction": faction,
-		"damage": _active_damage,
-		"knockback_direction": knockback_direction,
-		"knockback_force": _active_force,
-		"hit_stun_time": _active_stun,
-	})
+	var info := DamageInfo.new()
+	info.source = owner_actor
+	info.faction = faction
+	info.damage = _active_damage
+	info.knockback_direction = knockback_direction
+	info.knockback_force = _active_force
+	info.hit_stun_time = _active_stun
+	area.receive_hit(info)

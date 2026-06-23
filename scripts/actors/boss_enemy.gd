@@ -4,8 +4,13 @@ extends CharacterBody2D
 signal died(enemy)
 
 const FeedbackUtil := preload("res://scripts/ui/feedback.gd")
+const DamageInfo := preload("res://scripts/combat/damage_info.gd")
 const BOSS_BULLET_SCENE := preload("res://scenes/attacks/BossBullet.tscn")
 const ENEMY_AOE_SCENE := preload("res://scenes/attacks/EnemyAoe.tscn")
+
+const ATTACK_BULLET := 0
+const ATTACK_AOE := 1
+const ATTACK_SMASH := 2
 
 enum State {
 	IDLE,
@@ -19,6 +24,7 @@ enum State {
 }
 
 @export var max_hp: int = 520
+@export var soul_reward: int = 3000
 @export var attack: int = 18
 @export var defense: int = 4
 @export var walk_speed: float = 95.0
@@ -28,18 +34,26 @@ enum State {
 @export var activation_x: float = 310.0
 @export var arena_left: float = 220.0
 @export var arena_right: float = 1660.0
-@export var bullet_windup: float = 0.42
+@export var close_attack_range: float = 260.0
+@export var preferred_attack_repeat_limit: int = 2
+@export_range(0.0, 1.0, 0.01) var close_bullet_chance: float = 0.12
+@export_range(0.0, 1.0, 0.01) var close_smash_chance: float = 0.22
+@export_range(0.0, 1.0, 0.01) var far_smash_chance: float = 0.22
+@export var bullet_windup: float = 0.58
 @export var bullet_interval: float = 0.24
 @export var bullet_speed: float = 390.0
 @export var aoe_windup: float = 1.2
 @export var aoe_radius: float = 150.0
 @export var smash_windup: float = 0.72
 @export var smash_jump_velocity: float = 610.0
-@export var smash_horizontal_speed: float = 275.0
+@export var smash_horizontal_speed: float = 355.0
 @export var smash_radius: float = 112.0
+@export var phase_one_smash_escape_distance: float = 430.0
+@export var phase_one_smash_edge_buffer: float = 180.0
+@export var phase_two_smash_prediction_time: float = 0.16
 @export var phase_two_aoe_windup_multiplier: float = 0.5
 @export var phase_two_damage_multiplier: float = 1.5
-@export var phase_two_bullet_windup: float = 0.72
+@export var phase_two_bullet_windup: float = 0.58
 @export var phase_two_bullet_radius: float = 56.0
 @export var phase_two_smash_radius: float = 224.0
 
@@ -55,9 +69,11 @@ var facing_dir: int = -1
 var _attack_cooldown_timer: float = 0.6
 var _action_timer: float = 0.0
 var _bullet_shots_remaining: int = 0
-var _attack_index: int = 0
+var _last_attack_kind: int = -1
+var _same_attack_count: int = 0
 var _active_aoe: Node2D = null
 var _smash_target_x: float = 0.0
+var _smash_leap_direction: float = -1.0
 var _smash_min_air_timer: float = 0.0
 var _phase_two: bool = false
 
@@ -105,7 +121,9 @@ func _physics_process(delta: float) -> void:
 	global_position.x = clampf(global_position.x, arena_left, arena_right)
 
 
-func receive_hit(damage_info: Dictionary) -> void:
+func receive_hit(raw_info: Variant) -> void:
+	var info := DamageInfo.from_variant(raw_info)
+	var damage_info := info.to_dictionary()
 	if state == State.DEAD:
 		return
 
@@ -140,15 +158,68 @@ func _tick_idle_or_chase() -> void:
 
 
 func _start_next_attack(player: Node2D) -> void:
-	var attack_kind := _attack_index % 3
-	_attack_index += 1
+	var distance_x := absf(player.global_position.x - global_position.x)
+	var attack_kind := _choose_attack_kind(distance_x)
+	_remember_attack(attack_kind)
 	match attack_kind:
-		0:
+		ATTACK_BULLET:
 			_start_bullet_attack(player)
-		1:
+		ATTACK_AOE:
 			_start_aoe_attack()
 		_:
 			_start_smash_attack(player)
+
+
+func _choose_attack_kind(distance_x: float) -> int:
+	if distance_x <= close_attack_range:
+		var bullet_weight := clampf(close_bullet_chance, 0.0, 0.45)
+		var smash_weight := clampf(close_smash_chance, bullet_weight + 0.01, 0.65)
+		var aoe_weight := maxf(0.05, 1.0 - bullet_weight - smash_weight)
+		return _choose_weighted_attack(
+			[ATTACK_AOE, ATTACK_SMASH, ATTACK_BULLET],
+			[aoe_weight, smash_weight, bullet_weight]
+		)
+
+	return _choose_weighted_attack(
+		[ATTACK_BULLET, ATTACK_SMASH],
+		[1.0 - far_smash_chance, far_smash_chance]
+	)
+
+
+func _choose_weighted_attack(kinds: Array, weights: Array) -> int:
+	var total_weight := 0.0
+	for index in range(kinds.size()):
+		if _should_skip_repeated_attack(int(kinds[index]), kinds.size()):
+			continue
+		total_weight += maxf(0.0, float(weights[index]))
+
+	if total_weight <= 0.0:
+		for kind in kinds:
+			if int(kind) != _last_attack_kind:
+				return int(kind)
+		return int(kinds[0])
+
+	var roll := randf() * total_weight
+	for index in range(kinds.size()):
+		var kind := int(kinds[index])
+		if _should_skip_repeated_attack(kind, kinds.size()):
+			continue
+		roll -= maxf(0.0, float(weights[index]))
+		if roll <= 0.0:
+			return kind
+	return int(kinds[0])
+
+
+func _should_skip_repeated_attack(attack_kind: int, option_count: int) -> bool:
+	return option_count > 1 and attack_kind == _last_attack_kind and _same_attack_count >= preferred_attack_repeat_limit
+
+
+func _remember_attack(attack_kind: int) -> void:
+	if attack_kind == _last_attack_kind:
+		_same_attack_count += 1
+	else:
+		_last_attack_kind = attack_kind
+		_same_attack_count = 1
 
 
 func _start_bullet_attack(player: Node2D) -> void:
@@ -157,7 +228,7 @@ func _start_bullet_attack(player: Node2D) -> void:
 	velocity.x = 0.0
 	_action_timer = _current_bullet_windup()
 	_bullet_shots_remaining = 1 if _phase_two else 2
-	visual.set_pose("spit_windup", facing_dir)
+	visual.set_pose("spit_charge", facing_dir)
 	SoundManager.play_enemy_attack()
 
 
@@ -165,6 +236,8 @@ func _tick_bullet_attack(delta: float) -> void:
 	velocity.x = 0.0
 	_action_timer -= delta
 	if _action_timer > 0.0:
+		if _bullet_shots_remaining > 0:
+			visual.set_pose("spit_charge", facing_dir)
 		return
 
 	if _bullet_shots_remaining > 0:
@@ -249,7 +322,8 @@ func _start_smash_attack(player: Node2D) -> void:
 	state = State.SMASH_WINDUP
 	velocity.x = 0.0
 	_action_timer = smash_windup
-	_smash_target_x = clampf(player.global_position.x, arena_left + 90.0, arena_right - 90.0)
+	_smash_target_x = _choose_smash_target_x(player)
+	_smash_leap_direction = _choose_smash_leap_direction(player)
 	_sync_smash_indicator_radius()
 	visual.set_pose("smash_windup", facing_dir)
 	SoundManager.play_aoe_cast()
@@ -265,7 +339,7 @@ func _tick_smash_windup(delta: float) -> void:
 func _begin_smash_leap() -> void:
 	state = State.SMASH_LEAP
 	_smash_min_air_timer = 0.24
-	var direction := -1.0 if _smash_target_x < global_position.x else 1.0
+	var direction := _smash_leap_direction
 	facing_dir = int(direction)
 	velocity.x = direction * smash_horizontal_speed
 	velocity.y = -smash_jump_velocity
@@ -274,7 +348,13 @@ func _begin_smash_leap() -> void:
 
 func _tick_smash_leap(delta: float) -> void:
 	_smash_min_air_timer -= delta
-	velocity.x = move_toward(velocity.x, 0.0, 70.0 * delta)
+	var target_delta := _smash_target_x - global_position.x
+	if absf(target_delta) <= 12.0:
+		velocity.x = move_toward(velocity.x, 0.0, smash_horizontal_speed * 2.2 * delta)
+	else:
+		var target_direction := signf(target_delta)
+		velocity.x = move_toward(velocity.x, target_direction * smash_horizontal_speed, smash_horizontal_speed * 2.8 * delta)
+		facing_dir = int(target_direction)
 	if velocity.y >= 0.0:
 		_sync_smash_indicator_radius()
 		visual.set_pose("smash_fall", facing_dir)
@@ -309,14 +389,15 @@ func _apply_smash_damage() -> void:
 		var direction := (target_center - origin).normalized()
 		if direction.length_squared() < 0.01:
 			direction = Vector2(float(facing_dir), 0.0)
-		target.call("receive_hit", {
-			"source": self,
-			"faction": "enemy",
-			"damage": _phase_damage(stats.attack + 12),
-			"knockback_direction": direction,
-			"knockback_force": stats.knockback_force + 90.0,
-			"hit_stun_time": stats.hit_stun_time + 0.16,
-		})
+
+		var info := DamageInfo.new()
+		info.source = self
+		info.faction = "enemy"
+		info.damage = _phase_damage(stats.attack + 12)
+		info.knockback_direction = direction
+		info.knockback_force = stats.knockback_force + 90.0
+		info.hit_stun_time = stats.hit_stun_time + 0.16
+		target.call("receive_hit", info)
 
 
 func _tick_recover(delta: float) -> void:
@@ -344,6 +425,39 @@ func _current_aoe_windup() -> float:
 
 func _current_smash_radius() -> float:
 	return phase_two_smash_radius if _phase_two else smash_radius
+
+
+func _choose_smash_target_x(player: Node2D) -> float:
+	var left_bound := arena_left + 90.0
+	var right_bound := arena_right - 90.0
+	if _phase_two:
+		var predicted_x := player.global_position.x
+		var player_velocity = player.get("velocity")
+		if player_velocity is Vector2:
+			predicted_x += (player_velocity as Vector2).x * phase_two_smash_prediction_time
+		return clampf(predicted_x, left_bound, right_bound)
+
+	var escape_direction := -1.0 if player.global_position.x > global_position.x else 1.0
+	if _phase_one_escape_points_into_edge(escape_direction, left_bound, right_bound):
+		var cross_direction := -escape_direction
+		var cross_target := player.global_position.x + cross_direction * phase_one_smash_escape_distance
+		return clampf(cross_target, left_bound, right_bound)
+	var escape_target := global_position.x + escape_direction * phase_one_smash_escape_distance
+	return clampf(escape_target, left_bound, right_bound)
+
+
+func _choose_smash_leap_direction(player: Node2D) -> float:
+	if _phase_two:
+		return -1.0 if _smash_target_x < global_position.x else 1.0
+	return -1.0 if _smash_target_x < global_position.x else 1.0
+
+
+func _phase_one_escape_points_into_edge(escape_direction: float, left_bound: float, right_bound: float) -> bool:
+	if escape_direction < 0.0 and global_position.x <= left_bound + phase_one_smash_edge_buffer:
+		return true
+	if escape_direction > 0.0 and global_position.x >= right_bound - phase_one_smash_edge_buffer:
+		return true
+	return false
 
 
 func _sync_smash_indicator_radius() -> void:

@@ -3,6 +3,7 @@ extends Node2D
 signal detonated
 
 const FeedbackUtil := preload("res://scripts/ui/feedback.gd")
+const DamageInfo := preload("res://scripts/combat/damage_info.gd")
 
 var source_actor: Node2D = null
 var radius: float = 120.0
@@ -15,6 +16,11 @@ var _remaining_cast: float = 1.25
 var _remaining_impact: float = 0.28
 var _detonated: bool = false
 var _pulse_time: float = 0.0
+var _warning_fill_color := Color(1.0, 0.12, 0.08, 0.18)
+var _warning_ring_color := Color(1.0, 0.38, 0.24, 0.62)
+var _progress_color := Color(1.0, 0.95, 0.55, 0.9)
+var _impact_fill_color := Color(1.0, 0.12, 0.08, 0.36)
+var _impact_ring_color := Color(1.0, 0.85, 0.55, 0.9)
 
 
 func setup(
@@ -23,7 +29,8 @@ func setup(
 	new_damage: int,
 	new_knockback_force: float,
 	new_hit_stun_time: float,
-	new_cast_time: float
+	new_cast_time: float,
+	colors: Dictionary = {}
 ) -> void:
 	source_actor = new_source_actor
 	radius = new_radius
@@ -32,6 +39,17 @@ func setup(
 	hit_stun_time = new_hit_stun_time
 	cast_time = max(0.05, new_cast_time)
 	_remaining_cast = cast_time
+	_warning_fill_color = Color(1.0, 0.12, 0.08, 0.18)
+	_warning_ring_color = Color(1.0, 0.38, 0.24, 0.62)
+	_progress_color = Color(1.0, 0.95, 0.55, 0.9)
+	_impact_fill_color = Color(1.0, 0.12, 0.08, 0.36)
+	_impact_ring_color = Color(1.0, 0.85, 0.55, 0.9)
+	if not colors.is_empty():
+		_warning_fill_color = colors.get("warning_fill", _warning_fill_color)
+		_warning_ring_color = colors.get("warning_ring", _warning_ring_color)
+		_progress_color = colors.get("progress", _progress_color)
+		_impact_fill_color = colors.get("impact_fill", _impact_fill_color)
+		_impact_ring_color = colors.get("impact_ring", _impact_ring_color)
 	queue_redraw()
 
 
@@ -54,16 +72,18 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if _detonated:
-		draw_circle(Vector2.ZERO, radius, Color(1.0, 0.12, 0.08, 0.36))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1.0, 0.85, 0.55, 0.9), 5.0)
+		draw_circle(Vector2.ZERO, radius, _impact_fill_color)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, _impact_ring_color, 5.0)
 		return
 
 	var pulse := 0.04 * sin(_pulse_time * 8.0)
 	var fill_alpha := 0.18 + pulse
 	var progress := 1.0 - (_remaining_cast / cast_time)
-	draw_circle(Vector2.ZERO, radius, Color(1.0, 0.12, 0.08, fill_alpha))
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(1.0, 0.38, 0.24, 0.62), 3.0)
-	draw_arc(Vector2.ZERO, radius * 0.72, -PI * 0.5, -PI * 0.5 + TAU * progress, 36, Color(1.0, 0.95, 0.55, 0.9), 4.0)
+	var fill_color := _warning_fill_color
+	fill_color.a = fill_alpha
+	draw_circle(Vector2.ZERO, radius, fill_color)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, _warning_ring_color, 3.0)
+	draw_arc(Vector2.ZERO, radius * 0.72, -PI * 0.5, -PI * 0.5 + TAU * progress, 36, _progress_color, 4.0)
 
 
 func _detonate() -> void:
@@ -96,12 +116,12 @@ func _apply_damage() -> void:
 		else:
 			direction = direction.normalized()
 
-		target.call("receive_hit", {
-			"source": source_actor,
-			"faction": "enemy",
-			"damage": damage,
-			"knockback_direction": direction,
-			"knockback_force": knockback_force,
-			"hit_stun_time": hit_stun_time,
-			"ignore_invincible": true,
-		})
+		var info := DamageInfo.new()
+		info.source = source_actor
+		info.faction = "enemy"
+		info.damage = damage
+		info.knockback_direction = direction
+		info.knockback_force = knockback_force
+		info.hit_stun_time = hit_stun_time
+		info.ignore_invincible = true
+		target.call("receive_hit", info)
